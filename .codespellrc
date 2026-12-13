@@ -1,0 +1,3 @@
+[codespell]
+skip = *-lock.json,*.lock,resources/lang/*,resources/js/*.js,resources/js/*.js.map
+ignore-words = .codespell-ignore

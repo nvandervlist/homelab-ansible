@@ -1,0 +1,8 @@
+.notes
+.ansible
+.cache
+.tang
+*.key
+/collections/**
+!/collections/requirements.yml
+xx-*

@@ -1,0 +1,79 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=no]
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      - id: prettier
+        name: Prettier
+        entry: npx --yes prettier --check --ignore-unknown --
+        language: system
+        types: [text]
+      - id: markdownlint
+        name: markdownlint
+        entry: npx --yes markdownlint-cli
+        language: system
+        types: [markdown]
+      - id: yamllint
+        name: yamllint
+        entry: yamllint -s
+        language: system
+        types: [yaml]
+      - id: shellcheck
+        name: ShellCheck
+        entry: shellcheck --wiki-link-count=0
+        language: system
+        types: [shell]
+      - id: shfmt
+        name: shfmt
+        entry: shfmt -l -d
+        language: system
+        types: [shell]
+      - id: hadolint
+        name: hadolint
+        entry: hadolint
+        language: system
+        types: [dockerfile]
+      - id: codespell
+        name: codespell
+        entry: codespell -f -H
+        language: system
+        types: [text]
+      - id: tdg
+        name: TODO get
+        entry: .github/scripts/tdg-pre-commit.sh
+        verbose: true
+        language: system
+        types: [text]
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: .github/workflows/.*\.ya?ml
+      - id: ansible-lint
+        name: Ansible-lint
+        entry: ansible-lint
+        language: system
+        types: [yaml]
+        # Exclude the ".github"-folder, and all YAML-"dotfiles"
+        exclude: |
+          (?x)^(
+            \.github/.*|
+            \..*\.ya?ml
+          )$
+        pass_filenames: false
+      - id: refs-topic-check
+        name: Validate refs-config
+        entry: .github/scripts/validate-refs.sh
+        language: system
+        files: ^inventories/host_vars/.*\.json$
