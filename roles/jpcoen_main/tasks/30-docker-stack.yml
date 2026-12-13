@@ -1,0 +1,56 @@
+---
+- name: Shared docker network
+  community.docker.docker_network:
+    name: "{{ item }}"
+    state: present
+  become: true
+  loop: "{{ jpcoen_main_docker_networks }}"
+  loop_control:
+    label: "{{ item }}"
+
+- name: Select stack templates
+  ansible.builtin.set_fact:
+    jpcoen_main_stacks:
+      - templates/stacks/caddy/compose.yaml.j2
+      - templates/stacks/baserow/compose.yaml.j2
+      - templates/stacks/n8n/compose.yaml.j2
+      - templates/stacks/open-webui/compose.yaml.j2
+      - templates/stacks/influxdb/compose.yaml.j2
+
+- name: Ensure local data stack directories
+  ansible.builtin.file:
+    path: >-
+      {{ jpcoen_main_server_path }}/{{ item | dirname | basename }}
+    state: directory
+    mode: "0750"
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  loop: >-
+    {{ jpcoen_main_stacks }}
+
+- name: Render local data stack compose files
+  ansible.builtin.template:
+    src: >-
+      {{ item }}
+    dest: >-
+      {{ jpcoen_main_server_path }}/{{ item | dirname | basename }}/compose.yaml
+    mode: "0640"
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  loop: "{{ jpcoen_main_stacks }}"
+
+- name: Start local data stacks
+  ansible.builtin.command: >-
+    docker compose up -d --pull {{ 'always' if update | default(false) else
+    'missing' }} --remove-orphans
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  changed_when: false
+  args:
+    chdir: >-
+      {{ jpcoen_main_server_path }}/{{ item | dirname | basename }}
+  loop: >-
+    {{ jpcoen_main_stacks }}

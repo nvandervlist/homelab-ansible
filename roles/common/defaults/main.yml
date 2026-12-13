@@ -1,0 +1,6 @@
+---
+common_packages:
+  - avahi-utils
+  - btop
+  - libsensors5
+  - unzip

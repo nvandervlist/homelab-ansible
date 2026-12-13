@@ -1,0 +1,12 @@
+---
+- name: Install packages
+  ansible.builtin.import_tasks: 10-packages.yml
+- name: Install Docker
+  ansible.builtin.import_tasks: 11-docker.yml
+- name: Create Docker volume
+  ansible.builtin.import_tasks: 12-docker-volume.yml
+  when: (dockerVolume | default('') | trim | length) > 0
+- name: Login to GHCR
+  ansible.builtin.import_tasks: 20-ghcr-login.yml
+- name: Configure Alloy
+  ansible.builtin.import_tasks: 21-alloy.yml

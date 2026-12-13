@@ -1,0 +1,18 @@
+{
+	acme_dns cloudflare {env.CF_API_TOKEN}
+}
+
+(acme-propagation) {
+	tls {
+		propagation_delay 10s
+		propagation_timeout -1
+	}
+}
+
+{% for domain in caddyDomains %}
+{{ domain.subdomain }}.{{ common_mqtt_broker_domain }} {
+	import acme-propagation
+	reverse_proxy {{ domain.upstream }}
+}
+
+{% endfor %}

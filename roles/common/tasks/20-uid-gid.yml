@@ -1,0 +1,22 @@
+---
+- name: Get ansible_user UID:GID
+  ansible.builtin.shell:
+    cmd: echo "$(id -u {{ ansible_user }}):$(id -g {{ ansible_user }})"
+  register: common_ansible_user_uid_gid
+  changed_when: false
+  become: true
+- name: Set UID_GID
+  ansible.builtin.set_fact:
+    common_uid_gid: >-
+      {{ common_ansible_user_uid_gid.stdout }}
+- name: Export UID_GID from ansible_user profile
+  ansible.builtin.lineinfile:
+    path: >-
+      {{ ansible_user_path }}/.profile
+    line: |
+      export UID_GID=$(id -u):$(id -g)
+    create: true
+    mode: "0644"
+    owner: "{{ ansible_user }}"
+    group: "{{ ansible_user }}"
+  become: true

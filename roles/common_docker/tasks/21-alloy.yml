@@ -1,0 +1,20 @@
+- name: Ensure Alloy directory exists
+  ansible.builtin.file:
+    path: >-
+      {{ ansible_user_path }}/{{ item }}
+    state: directory
+    mode: "0755"
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  loop:
+    - alloy
+- name: Add Alloy configuration file
+  ansible.builtin.template:
+    src: templates/config.alloy.j2
+    dest: >-
+      {{ ansible_user_path }}/alloy/config.alloy
+    mode: "0644"
+  become: true
+  become_user: >-
+    {{ ansible_user }}

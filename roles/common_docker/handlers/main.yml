@@ -1,0 +1,32 @@
+- name: Restart Docker
+  listen: docker:restart
+  become: true
+  ansible.builtin.systemd:
+    name: >-
+      {{ item }}
+    state: restarted
+  loop:
+    - containerd
+    - docker
+- name: Start Docker
+  listen: docker-compose:start
+  ansible.builtin.shell: |
+    docker compose up -d --pull always --remove-orphans
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  changed_when: false
+  args:
+    chdir: >-
+      {{ ansible_user_path }}
+- name: Docker Compose restart
+  listen: docker-compose:restart
+  ansible.builtin.shell: |
+    docker compose restart
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  changed_when: false
+  args:
+    chdir: >-
+      {{ ansible_user_path }}

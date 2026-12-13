@@ -1,0 +1,9 @@
+---
+- name: Install packages
+  ansible.builtin.import_tasks: 10-packages.yml
+- name: Setup UFW
+  ansible.builtin.import_tasks: 12-ufw.yml
+- name: Configure Caddy
+  ansible.builtin.import_tasks: 20-caddy.yml
+- name: Docker operations hub
+  ansible.builtin.import_tasks: 30-docker-stack.yml

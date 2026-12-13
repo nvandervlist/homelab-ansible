@@ -1,0 +1,15 @@
+---
+- name: Install packages
+  ansible.builtin.import_tasks: 10-packages.yml
+- name: Remove snapd
+  ansible.builtin.import_tasks: 11-rm-snapd.yml
+- name: Set hostname
+  ansible.builtin.import_tasks: 12-set-host-name.yml
+- name: Set common_mqtt_broker_domain variable
+  ansible.builtin.import_tasks: 13-set-variable.yml
+- name: Save hostfile
+  ansible.builtin.import_tasks: 14-save-hosts-file.yml
+- name: Set UID_GID variable
+  ansible.builtin.import_tasks: 20-uid-gid.yml
+- name: Configure Avahi
+  ansible.builtin.import_tasks: 22-avahi.yml

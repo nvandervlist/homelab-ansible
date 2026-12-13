@@ -1,0 +1,58 @@
+---
+- name: Create A-records in Cloudflare
+  community.general.cloudflare_dns:
+    zone: vandervlist.dev
+    record: >-
+      {{ item.subdomain }}.{{ common_mqtt_broker_domain }}
+    type: A
+    value: >-
+      {{ ansible_host }}
+    ttl: 120
+    proxied: false
+    api_token: >-
+      {{ cloudflare_local_api_token }}
+  loop: "{{ caddyDomains }}"
+- name: Create Caddy config directory
+  ansible.builtin.file:
+    path: >-
+      {{ jpcoen_main_server_path }}/caddy
+    state: directory
+    mode: "0750"
+    owner: >-
+      {{ ansible_user }}
+    group: >-
+      {{ ansible_group }}
+  become: true
+- name: Create Caddy configfile
+  ansible.builtin.template:
+    src: templates/stacks/caddy/Caddyfile.j2
+    dest: >-
+      {{ jpcoen_main_server_path }}/caddy/Caddyfile
+    mode: 0644
+    owner: >-
+      {{ ansible_user }}
+    group: >-
+      {{ ansible_group }}
+  become: true
+- name: Create Caddy secret directory
+  ansible.builtin.file:
+    path: /var/local/caddy
+    state: directory
+    mode: "0700"
+    owner: >-
+      {{ ansible_user }}
+    group: >-
+      {{ ansible_group }}
+  notify: docker-compose:restart
+- name: Create Caddy secret file
+  ansible.builtin.copy:
+    content: >-
+      CF_API_TOKEN={{ cloudflare_local_api_token }}
+    dest: >-
+      /var/local/caddy/caddy.secret
+    mode: "0600"
+    owner: >-
+      {{ ansible_user }}
+    group: >-
+      {{ ansible_group }}
+  notify: docker-compose:restart

@@ -1,0 +1,8 @@
+- name: Create Docker-volume "{{ dockerVolume }}"
+  ansible.builtin.shell: |
+    docker volume inspect {{ dockerVolume }} > /dev/null 2>&1 || \
+    docker volume create {{ dockerVolume }}
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  changed_when: false

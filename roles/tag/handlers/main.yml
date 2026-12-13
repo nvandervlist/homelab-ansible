@@ -1,0 +1,8 @@
+- name: Log Ansible update
+  listen: log-ansible-update
+  community.general.syslogger:
+    msg:
+      Ran Ansible playbook {{ ansible_play_name }}@{{ tag_git_commit.stdout
+      }},{{ tag_git_user_email.config_value }}
+    priority: info
+    facility: local0

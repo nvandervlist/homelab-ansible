@@ -1,0 +1,47 @@
+networks:
+  default:
+    name: web
+    external: true
+  mcp:
+    external: true
+services:
+  n8n-init:
+    image: busybox:1
+    environment:
+      UID_GID: {{ common_uid_gid }}
+    volumes:
+      - n8n:/home/node/.n8n
+    # yamllint disable rule:quoted-strings
+    entrypoint:
+      ["sh", "-c", "chown -R {{ common_uid_gid }} /home/node/.n8n"]
+  # yamllint enable rule:quoted-strings
+  n8n:
+    image: n8nio/n8n:v3-nightly
+    container_name: n8n
+    user: 1000:1002
+    environment:
+      - GENERIC_TIMEZONE=Europe/Amsterdam
+      - TZ=Europe/Amsterdam
+      - N8N_HOST=https://n8n.{{ common_mqtt_broker_domain }}
+      - N8N_PROTOCOL=https
+      - N8N_EDITOR_BASE_URL=https://n8n.{{ common_mqtt_broker_domain }}/
+      - WEBHOOK_URL=https://n8n.{{ common_mqtt_broker_domain }}/
+      - N8N_PROXY_HOPS=1
+      - N8N_SECURE_COOKIE=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_RESTRICT_FILE_ACCESS_TO=/calls
+      - 'NODES_EXCLUDE=["n8n-nodes-base.executeCommand"]'
+    volumes:
+      - n8n:/home/node/.n8n
+      - "/srv/samba/share/UniFi Talk/Eindhoven:/calls:ro"
+    ports:
+      - 5678:5678
+    restart: unless-stopped
+    depends_on:
+      n8n-init:
+        condition: service_completed_successfully
+    networks:
+      - default
+      - mcp
+volumes:
+  n8n:

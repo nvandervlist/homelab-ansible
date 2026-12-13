@@ -1,0 +1,41 @@
+---
+- name: Clone mqtt-sysmon repository
+  ansible.builtin.git:
+    repo: git@github.com:photomotionbv/mqtt-sysmon.git
+    dest: >-
+      {{ tmp_folder }}/sysmon-mqtt
+    version: >-
+      {{ mqtt_sysmon_version }}
+    accept_hostkey: true
+    ssh_opts: >-
+      {{ ansible_ssh_common_args }}
+  delegate_to: localhost
+  become: false
+  run_once: true
+- name: Copy install.sh
+  ansible.builtin.copy:
+    src: >-
+      {{ tmp_folder }}/sysmon-mqtt/install.sh
+    dest: /tmp/sysmon-mqtt-install.sh
+    owner: root
+    group: root
+    mode: "0755"
+- name: Copy sysmon.sh
+  ansible.builtin.copy:
+    src: >-
+      {{ tmp_folder }}/sysmon-mqtt/sysmon.sh
+    dest: /usr/local/bin/sysmon-mqtt
+    owner: root
+    group: root
+    mode: "0755"
+- name: Install mqtt-sysmon
+  ansible.builtin.shell: |
+    set -o pipefail
+    bash /tmp/sysmon-mqtt-install.sh \
+    {{ common_mqtt_broker_domain }} \
+    {{ deviceName }} studio/_hardware/{{ deviceName }}/sysmon \
+    "{{ sysmonNetworkDevices }}" "8.8.8.8 google.com"
+  args:
+    executable: /bin/bash
+  register: common_sysmon_output
+  changed_when: common_sysmon_output.rc != 0

@@ -1,0 +1,65 @@
+- name: Get system architecture
+  ansible.builtin.command: dpkg --print-architecture
+  register: common_docker_arch
+  changed_when: false
+- name: Get distribution ID
+  ansible.builtin.command: lsb_release -is
+  register: common_docker_lsb_id
+  changed_when: false
+- name: Get distribution codename
+  ansible.builtin.command: lsb_release -cs
+  register: common_docker_lsb_codename
+  changed_when: false
+- name: Ensure keyrings directory exists
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: 0755
+- name: Add Docker GPG key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: "0644"
+- name: Add Docker repository
+  ansible.builtin.apt_repository:
+    repo: >-
+      deb [
+        arch={{ common_docker_arch.stdout }}
+        signed-by=/etc/apt/keyrings/docker.asc
+      ] https://download.docker.com/linux/{{
+        common_docker_lsb_id.stdout | lower
+      }} {{ common_docker_lsb_codename.stdout }} stable
+    filename: docker
+    state: present
+- name: Update APT cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+- name: Install Docker packages
+  ansible.builtin.apt:
+    name:
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-ce
+      - docker-ce-cli
+      - docker-compose-plugin
+    state: present
+- name: Add current user to docker group
+  ansible.builtin.user:
+    name: >-
+      {{ ansible_user }}
+    groups: docker
+    append: true
+- name: Copy Docker daemon configuration
+  ansible.builtin.copy:
+    src: config/docker-daemon.json
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: system:reboot
+- name: Run docker restart handler
+  ansible.builtin.meta: flush_handlers
+- name: Refresh group memberships
+  ansible.builtin.meta: reset_connection

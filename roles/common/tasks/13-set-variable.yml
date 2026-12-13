@@ -1,0 +1,5 @@
+---
+- name: Set broker domain
+  ansible.builtin.set_fact:
+    common_mqtt_broker_domain: >-
+      {{ studioName }}{{ base_studio_domain }}

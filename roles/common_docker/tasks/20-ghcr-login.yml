@@ -1,0 +1,12 @@
+- name: Docker GHCR login
+  ansible.builtin.shell: |
+    set -o pipefail
+    echo "{{ ghcr_token }}" | docker login ghcr.io -u "{{ ghcr_username }}" \
+      --password-stdin
+  args:
+    executable: /bin/bash
+  become: true
+  become_user: >-
+    {{ ansible_user }}
+  changed_when: false
+  no_log: false

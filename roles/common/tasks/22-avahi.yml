@@ -1,0 +1,28 @@
+---
+- name: Create avahi services directory
+  ansible.builtin.file:
+    path: /etc/avahi/services
+    state: directory
+    mode: "0755"
+    owner: root
+    group: root
+  become: true
+- name: Configure Avahi service for general installation
+  ansible.builtin.copy:
+    dest: /etc/avahi/services/photo-motion.service
+    content: |
+      <?xml version="1.0" standalone='no'?>
+      <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+      <service-group>
+        <name replace-wildcards="yes">{{ ansible_play_name }} on %h</name>
+        <service protocol="ipv4">
+          <type>_pm_{{ deviceName }}._tcp</type>
+        </service>
+      </service-group>
+    mode: "0644"
+    owner: root
+    group: root
+  become: true
+  notify: avahi:restart
+- name: Run avahi restart handler
+  ansible.builtin.meta: flush_handlers

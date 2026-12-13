@@ -1,0 +1,9 @@
+---
+- name: JPCoen main server
+  hosts: jpcoen-main
+  become: true
+  roles:
+    - common
+    - common_docker
+    - jpcoen_main
+    - tag
