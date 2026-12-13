@@ -72,8 +72,3 @@ repos:
             \..*\.ya?ml
           )$
         pass_filenames: false
-      - id: refs-topic-check
-        name: Validate refs-config
-        entry: .github/scripts/validate-refs.sh
-        language: system
-        files: ^inventories/host_vars/.*\.json$

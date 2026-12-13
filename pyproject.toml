@@ -1,0 +1,32 @@
+[tool.poetry]
+name = "JPCoen homelab Ansible"
+version = "0.1.0"
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = ">=3.10,<3.13"
+ansible-core = ">=2.15,<2.17"
+dnspython = "2.7.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "~7.4.0"
+pytest-cov = "~4.1.0"
+prospector = "~1.16.0"
+black = "~25.1.0"
+pre-commit = "~4.2.0"
+yamllint = "~1.34.0"
+codespell = "~2.3.0"
+pyyaml = "6.0.2"
+ansible-lint = "25.8.1"
+
+[tool.poe]
+poetry_command = "exec"
+
+[tool.poe.tasks]
+_export = "poetry export --output requirements.txt"
+test = "coverage run -m pytest --cov src --cov-report term-missing --cov-report lcov:coverage/lcov.info"
+
+[tool.poetry.requires-plugins]
+poetry-plugin-export = ">=1.9"
+poethepoet = ">=0.33.0"
