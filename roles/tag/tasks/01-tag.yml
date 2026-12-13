@@ -20,16 +20,20 @@
       {{ ansible_date_time.iso8601 }}
 - name: Create .build_info
   ansible.builtin.copy:
-    dest: /home/pm/.build_info
+    dest: >-
+      {{ ansible_user_path  }}/.build_info
     content: |
       # Build Information Log
     mode: "0644"
-    owner: pm
-    group: pm
+    owner: >-
+      {{ ansible_user  }}
+    group: >-
+      {{ ansible_group  }}
     force: false
 - name: Add build information to .build_info
   ansible.builtin.lineinfile:
-    path: /home/pm/.build_info
+    path: >-
+      {{ ansible_user_path  }}/.build_info
     line: >-
       [{{ tag_build_timestamp }}],{{ ansible_play_name }}@{{
       tag_git_commit.stdout }},{{ tag_git_user_email.config_value }}

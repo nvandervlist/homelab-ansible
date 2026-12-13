@@ -3,7 +3,7 @@
   "deviceName": "jpcoen-main",
   "sysmonNetworkDevices": "enp2s0",
   "base_studio_domain": ".vandervlist.dev",
-  "studioName": "900-nl-ehv-photomotion-1-local-data",
+  "studioName": "jpcoen-main",
   "caddyDomains": [
     {
       "subdomain": "baserow",
