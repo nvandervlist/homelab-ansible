@@ -1,0 +1,23 @@
+---
+- name: Get IP address of MQTT broker
+  ansible.builtin.set_fact:
+    common_mqtt_broker_ip: >-
+      {{
+        lookup('community.general.dig', common_mqtt_broker_domain, '@1.1.1.1')
+      }}
+- name: Add IP address to hosts-file
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: ^\S+\s+{{ common_mqtt_broker_domain | regex_escape }}$
+    line: >-
+      {{ common_mqtt_broker_ip }} {{ common_mqtt_broker_domain }}
+    state: present
+  become: true
+- name: Correct localhost hostname
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: ^127\.0\.1\.1\s+.*$
+    line: >-
+      127.0.1.1 {{ deviceName }}
+    state: present
+  become: true

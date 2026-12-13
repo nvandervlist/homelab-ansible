@@ -1,0 +1,42 @@
+networks:
+  default:
+    name: web
+    external: true
+  mcp:
+    external: true
+services:
+  openwebui-init:
+    image: busybox:1
+    environment:
+      UID_GID: {{ common_uid_gid }}
+    volumes:
+      - openwebui:/app/backend/data
+    # yamllint disable rule:quoted-strings
+    entrypoint:
+      ["sh", "-c", "chown -R {{ common_uid_gid }} /app/backend/data"]
+  # yamllint enable rule:quoted-strings
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:0.14.0
+    container_name: open-webui
+    user: {{ common_uid_gid }}
+    environment:
+      - OLLAMA_BASE_URL=http://ollama.vandervlist.dev:11434
+      - VECTOR_DB=qdrant
+      - QDRANT_URI=http://qdrant.vandervlist.dev:6333
+      - RAG_EMBEDDING_ENGINE=ollama
+      - RAG_EMBEDDING_MODEL=bge-m3
+      - HOME=/app/backend/data
+      - WEBUI_SECRET_KEY_FILE=/app/backend/data/.webui_secret_key
+    volumes:
+      - openwebui:/app/backend/data
+    ports:
+      - 8080:8080
+    restart: unless-stopped
+    depends_on:
+      openwebui-init:
+        condition: service_completed_successfully
+    networks:
+      - default
+      - mcp
+volumes:
+  openwebui:

@@ -1,0 +1,21 @@
+networks:
+  default:
+    name: web
+    external: true
+  mcp:
+    external: true
+services:
+  baserow:
+    image: baserow/baserow:3.0.0
+    container_name: baserow
+    environment:
+      - BASEROW_PUBLIC_URL=https://baserow.{{ common_mqtt_broker_domain }}
+      - BASEROW_EXTRA_ALLOWED_HOSTS=baserow
+    volumes:
+      - baserow-data:/baserow/data
+    restart: unless-stopped
+    networks:
+      - default
+      - mcp
+volumes:
+  baserow-data:

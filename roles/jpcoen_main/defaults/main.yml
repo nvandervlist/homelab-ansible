@@ -1,0 +1,9 @@
+---
+jpcoen_main_packages:
+
+jpcoen_main_docker_networks:
+  - web
+  - mcp
+
+jpcoen_main_server_path: >-
+  {{ ansible_user_path }}/stacks

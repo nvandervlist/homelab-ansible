@@ -1,0 +1,9 @@
+{
+  "ansible_user": "niels",
+  "ansible_group": "niels",
+  "ansible_user_path": "/home/niels",
+  "ansible_ssh_common_args": "-F \"{{ '.ssh/config' | realpath }}\"",
+  "tmp_folder": "/tmp/ansible",
+  "ghcr_username": "nvandervlist",
+  "base_studio_domain": ".vandervlist.dev"
+}

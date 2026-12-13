@@ -1,0 +1,143 @@
+loki.write "default" {
+  endpoint {
+    url = sys.env("GRAFANA_LOKI_URL")
+    basic_auth {
+      username = sys.env("GRAFANA_LOKI_USERNAME")
+      password = sys.env("GRAFANA_LOKI_API_KEY")
+    }
+  }
+}
+
+// Promote journal fields to Loki labels and extract the image tag
+loki.relabel "journal_labels" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    target_label  = "syslog_identifier"
+  }
+
+  rule {
+    source_labels = ["__journal_container_name"]
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__journal_image_name"]
+    regex         = `^([^@]+):([^@/:]+)(@.*)?$`
+    target_label  = "version"
+    replacement   = "$2"
+  }
+}
+
+// Read system journal entries and attach studio identifiers
+loki.source.journal "system" {
+  path           = "/var/log/journal"
+  format_as_json = true
+  relabel_rules  = loki.relabel.journal_labels.rules
+
+  labels = {
+    instance = "{{ deviceName }}",
+    studio_name = "{{ studioName }}",
+  }
+
+  forward_to = [loki.process.logs.receiver]
+}
+
+// Extract log fields, normalise messages and severity, and format the output
+loki.process "logs" {
+  // Read MESSAGE and PRIORITY from the journal entry's JSON representation
+  stage.json {
+    expressions = {
+      message  = "MESSAGE",
+      priority = "PRIORITY",
+    }
+  }
+
+  // Use the extracted MESSAGE as the log line for the remaining stages
+  stage.output {
+    source = "message"
+  }
+
+  // Join lines, such as stack traces, to their first line
+  stage.multiline {
+    firstline     = `^[^\s}\])]`
+    max_wait_time = "3s"
+  }
+
+  // Remove leading bracketed timestamp from the message
+  stage.replace {
+    expression = `^(\[(?:\d{4}-\d\d-\d\d[T ])?\d\d:\d\d:\d\d[.\d:+-]*\]\s*)`
+    replace    = ""
+  }
+
+  // Parse severity prefixes from plain-text messages
+  stage.regex {
+    expression = `^(?i)(?P<app_level_text>` +
+      `trace|debug|info|warn(?:ing)?|error|fatal)\s*:`
+  }
+
+  // Parse application severity from JSON-formatted container messages
+  stage.match {
+    selector = `{container=~".+"} |~ "^\\{"`
+
+    stage.json {
+      expressions = {
+        app_level_name = "level_name",
+        app_level      = "level",
+      }
+    }
+  }
+
+  // Use severity from "level" if available, default to info
+  // {% raw %}
+    stage.template {
+      source = "level"
+      template = `{{- $aliases := dict
+        "warning" "warn"
+        "fatal" "error"
+      -}}
+      {{- $priorities := dict
+        "0" "error"
+        "1" "error"
+        "2" "error"
+        "3" "error"
+        "4" "warn"
+        "7" "debug"
+      -}}
+      {{- $raw := or .app_level_name .app_level .app_level_text -}}
+      {{- if $raw -}}
+        {{- $level := ToLower (printf "%v" $raw) -}}
+        {{- get $aliases $level | default $level -}}
+      {{- else -}}
+        {{- $priority := printf "%v" .priority -}}
+        {{- get $priorities $priority | default "info" -}}
+      {{- end -}}`
+    }
+  // {% endraw %}
+
+  // Store severity as structured metadata rather than a stream label
+  stage.structured_metadata {
+    values = {
+      level = "",
+    }
+  }
+  // Emit each entry as JSON containing its severity and message
+  // {% raw %}
+  stage.template {
+    source   = "log_json"
+    template = `{{ dict "level" .level "Message" .Entry | toJson }}`
+  }
+  // {% endraw %}
+
+  stage.output {
+    source = "log_json"
+  }
+
+  forward_to = [loki.write.default.receiver]
+}

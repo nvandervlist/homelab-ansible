@@ -1,0 +1,8 @@
+{
+  "ansible_host": "10.10.1.2",
+  "deviceName": "pm-local-ai-1",
+  "sysmonNetworkDevices": "enp191s0",
+  "local_ai_ttm_pages_limit": 27648000,
+  "mqttUns": "europe/netherlands/photomotion/eindhoven/900/",
+  "studioName": "900-nl-ehv-photomotion"
+}

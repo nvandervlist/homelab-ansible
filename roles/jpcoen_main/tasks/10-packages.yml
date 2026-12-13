@@ -1,0 +1,15 @@
+---
+- name: Install required packages
+  ansible.builtin.apt:
+    name: >-
+      {{ jpcoen_main_packages }}
+    state: present
+- name: Remove APT lists directory
+  ansible.builtin.file:
+    path: /var/lib/apt/lists
+    state: absent
+- name: Recreate APT lists directory
+  ansible.builtin.file:
+    path: /var/lib/apt/lists
+    state: directory
+    mode: "0755"

@@ -1,0 +1,10 @@
+[Interface]
+PrivateKey = {{ wireguard_privatekey }}
+Address = {{ wireGuard.address }}
+
+
+[Peer]
+PublicKey = {{ wireguard_peer_publickey }}
+PresharedKey = {{ wireguard_peer_prekey }}
+AllowedIPs = {{ wireGuard.peer.allowedIPs }}
+Endpoint = {{ wireGuard.peer.endpoint }}

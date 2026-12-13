@@ -1,0 +1,38 @@
+networks:
+  default:
+    name: web
+    external: true
+secrets:
+  caddy_env:
+    file: /var/local/caddy/caddy.secret
+services:
+  caddy-init:
+    image: busybox:1
+    environment:
+      UID_GID: {{ common_uid_gid }}
+    volumes:
+      - caddy-data:/data
+      - caddy-data:/config
+    # yamllint disable rule:quoted-strings
+    entrypoint:
+      ["sh", "-c", "chown -R {{ common_uid_gid }} /data /config"]
+  # yamllint enable rule:quoted-strings
+  caddy:
+    image: ghcr.io/photomotionbv/caddy:pr-1
+    user: {{ common_uid_gid }}
+    secrets:
+      - caddy_env
+    ports:
+      - 443:443
+    volumes:
+      - {{ jpcoen_main_server_path }}/caddy/Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+      - caddy-data:/config
+    restart: always
+    depends_on:
+      caddy-init:
+        condition: service_completed_successfully
+    networks:
+      - default
+volumes:
+  caddy-data:

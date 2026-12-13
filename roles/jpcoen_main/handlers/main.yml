@@ -1,0 +1,4 @@
+- name: WireGuard up
+  listen: wireguard:up
+  ansible.builtin.command: wg-quick up wg0
+  changed_when: true

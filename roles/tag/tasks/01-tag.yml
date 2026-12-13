@@ -1,0 +1,41 @@
+---
+- name: Get commit-hash
+  ansible.builtin.command: git rev-parse --short HEAD
+  register: tag_git_commit
+  changed_when: false
+  become: false
+  run_once: true
+  delegate_to: localhost
+- name: Get Git user e-mail
+  community.general.git_config_info:
+    name: user.email
+    scope: global
+  register: tag_git_user_email
+  become: false
+  run_once: true
+  delegate_to: localhost
+- name: Get timestamp
+  ansible.builtin.set_fact:
+    tag_build_timestamp: >-
+      {{ ansible_date_time.iso8601 }}
+- name: Create .build_info
+  ansible.builtin.copy:
+    dest: /home/pm/.build_info
+    content: |
+      # Build Information Log
+    mode: "0644"
+    owner: pm
+    group: pm
+    force: false
+- name: Add build information to .build_info
+  ansible.builtin.lineinfile:
+    path: /home/pm/.build_info
+    line: >-
+      [{{ tag_build_timestamp }}],{{ ansible_play_name }}@{{
+      tag_git_commit.stdout }},{{ tag_git_user_email.config_value }}
+    insertafter: EOF
+    create: true
+    owner: pm
+    group: pm
+    mode: "0644"
+  notify: log-ansible-update

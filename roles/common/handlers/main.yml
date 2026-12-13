@@ -1,0 +1,23 @@
+- name: Reboot system
+  listen: system:reboot
+  ansible.builtin.reboot:
+    msg: Rebooting system
+    reboot_timeout: 600
+  become: true
+- name: Reload and trigger udev-rules
+  listen: udev:reload-trigger
+  ansible.builtin.shell: udevadm control --reload && udevadm trigger
+  become: true
+  changed_when: true
+- name: Restart Avahi daemon
+  listen: avahi:restart
+  ansible.builtin.systemd:
+    name: avahi-daemon
+    state: restarted
+  become: true
+- name: Restart sysmon
+  listen: sysmon:restart
+  ansible.builtin.systemd:
+    name: sysmon-mqtt
+    state: restarted
+  become: true

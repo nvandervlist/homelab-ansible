@@ -1,0 +1,30 @@
+---
+- name: Allow SSH
+  community.general.ufw:
+    rule: allow
+    name: OpenSSH
+- name: Allow WireGuard VPN
+  community.general.ufw:
+    rule: allow
+    port: "51820"
+    proto: udp
+- name: Allow MQTT
+  community.general.ufw:
+    rule: allow
+    port: "1883"
+    proto: tcp
+- name: Allow Caddy
+  community.general.ufw:
+    rule: allow
+    port: "443"
+    proto: tcp
+- name: Allow Samba share
+  community.general.ufw:
+    rule: allow
+    port: "445"
+    proto: tcp
+- name: Enable UFW with default deny incoming
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming

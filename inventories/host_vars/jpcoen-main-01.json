@@ -1,0 +1,21 @@
+{
+  "ansible_host": "10.10.1.3",
+  "deviceName": "jpcoen-main",
+  "sysmonNetworkDevices": "enp2s0",
+  "base_studio_domain": ".vandervlist.dev",
+  "studioName": "900-nl-ehv-photomotion-1-local-data",
+  "caddyDomains": [
+    {
+      "subdomain": "baserow",
+      "upstream": "baserow:80"
+    },
+    {
+      "subdomain": "chat",
+      "upstream": "open-webui:8080"
+    },
+    {
+      "subdomain": "n8n",
+      "upstream": "n8n:5678"
+    }
+  ]
+}
